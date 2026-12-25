@@ -53,6 +53,7 @@ export function renderClothingForm(root: HTMLElement) {
           <label>Бренд<select name="BrandId" required></select></label>
         </div>
         <label>Цена<input name="Price" type="number" min="0.01" max="100000" step="0.01" required></label>
+        <input type="hidden" name="__Invariant" value="Price">
         <label>Фото <span class="muted">(необязательно)</span><input name="Image" type="file" accept="image/jpeg,image/png,image/webp"></label>
         <p class="form-error" role="alert"></p>
         <div class="actions"><button class="button primary" type="submit">Сохранить</button><a class="button secondary" href="#/clothes">Отмена</a></div>
