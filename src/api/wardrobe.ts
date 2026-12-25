@@ -16,7 +16,11 @@ export const outfits = {
 
 export const clothing = {
   list: () => request<ClothingItem[]>('/clothingItems'),
+  get: (id: number) => request<ClothingItem>('/clothingItems/' + id),
   categories: () => request<ReferenceEntry[]>('/categories'),
   brands: () => request<ReferenceEntry[]>('/brands'),
-  create: (form: FormData) => request<ClothingItem>('/clothingItems', { method: 'POST', body: form }),
+  save: (form: FormData, id?: number) => request<ClothingItem>(id === undefined ? '/clothingItems' : '/clothingItems/' + id, {
+    method: id === undefined ? 'POST' : 'PUT',
+    body: form,
+  }),
 };

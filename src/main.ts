@@ -74,10 +74,13 @@ function render(route: Route) {
     app.replaceChildren(shell);
 
     const outfitPath = /^\/(detail|edit)\/(\d+)$/.exec(route.path);
+    const clothingId = Number(/^\/clothes\/edit\/(\d+)$/.exec(route.path)?.[1]);
     if (outfitPath && Number.isSafeInteger(Number(outfitPath[2])) && Number(outfitPath[2]) > 0) {
       const id = Number(outfitPath[2]);
       if (outfitPath[1] === 'detail') renderOutfitDetail(root, id);
       else renderOutfitForm(root, id);
+    } else if (Number.isSafeInteger(clothingId) && clothingId > 0) {
+      renderClothingForm(root, clothingId);
     } else {
       switch (route.path) {
         case '/': renderOutfitList(root, route.params); break;
