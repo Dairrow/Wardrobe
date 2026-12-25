@@ -2,3 +2,12 @@ node_modules/
 dist/
 *.local
 *.log
+.env
+.env.*
+!.env.example
+.agents/
+.idea/
+.vscode/
+*.pem
+*.pfx
+*.key

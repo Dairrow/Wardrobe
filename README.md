@@ -7,6 +7,13 @@
 
 Нужны Node.js 20.19+ или 22.12+, .NET 8 SDK и PostgreSQL. API и клиент запускаются в отдельных терминалах.
 
+Этот репозиторий содержит веб-клиент. Исходники API находятся в отдельном репозитории [Dairrow/WardrobeAPI](https://github.com/Dairrow/WardrobeAPI). Для локальной работы клонируйте оба репозитория в соседние каталоги.
+
+```powershell
+git clone https://github.com/Dairrow/WardrobeAPI.git
+git clone https://github.com/Dairrow/Wardrobe.git WardrobeAPI-UI
+```
+
 ### Подготовить PostgreSQL
 
 1. Запустите службу PostgreSQL. Стандартная конфигурация проекта использует базу `postgres` на `localhost:5432`.
@@ -15,23 +22,18 @@
 
 ### Запустить API и заполнить базу
 
-Из каталога `Wardrobe` запустите API.
+Из родительского каталога запустите API.
 
 ```powershell
 cd .\WardrobeAPI
-if (-not $env:JwtSettings__SecretKey) {
-    $env:JwtSettings__SecretKey = [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-}
 dotnet run --project API/API.csproj --launch-profile http
 ```
-
-Локальный ключ подписи JWT задаётся для текущего терминала. Чтобы сессии сохранялись между перезапусками API, используйте один и тот же ключ из локального хранилища секретов.
 
 API слушает `http://localhost:5113`. При запуске он применяет миграции из `WardrobeAPI/Repositories/Migrations` и заполняет пустые таблицы ролями, категориями и брендами. Если таблица пользователей пуста, API создаёт тестового администратора.
 
 ### Запустить клиент
 
-В другом терминале из каталога `Wardrobe` запустите клиент.
+В другом терминале из родительского каталога запустите клиент.
 
 ```powershell
 cd .\WardrobeAPI-UI
@@ -90,7 +92,7 @@ dotnet ef database update --project Repositories/Repositories.csproj --startup-p
 - `src/router` переключает страницы по hash-маршрутам.
 - `src/ui` содержит страницы и общие компоненты загрузки, ошибки и пустого результата.
 
-Wardrobe API хранит JWT в HttpOnly-cookie с атрибутом SameSite=Strict. При обновлении страницы клиент проверяет сессию через `GET /api/auth/session`. Ответ `401` на странице приложения возвращает пользователя на вход, а кнопка «Выйти» удаляет cookie через API. При публикации используйте HTTPS для передачи cookie с атрибутом Secure. Для таблицы Wardrobe API возвращает `createdAt` и `itemCount` в DTO набора.
+Локальный Vite-прокси создаёт HttpOnly-cookie с атрибутом SameSite=Strict на основе JWT, полученного через `POST /api/auth/login` существующего API. При обновлении страницы прокси проверяет сессию и передаёт JWT как Bearer-токен только в запросах к API. Ответ `401` возвращает пользователя на вход, а кнопка «Выйти» удаляет cookie. Если API возвращает только ID и название набора, клиент получает количество вещей через эндпоинт состава. Дата создания отображается, когда API её возвращает.
 
 ## Проверки
 
@@ -100,4 +102,4 @@ npm run build
 npm run preview
 ```
 
-При публикации каталога `dist` настройте на том же домене проксирование `/api` и `/uploads` к Wardrobe API.
+Для локальной проверки сборки используйте `npm run preview`. При публикации каталога `dist` нужен сервер на том же HTTPS-домене с проксированием `/api` и `/uploads` и поддержкой маршрутов сессии. Локальная настройка Vite не входит в статическую сборку.
