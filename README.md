@@ -14,16 +14,7 @@ cd .\WardrobeAPI
 dotnet run --project API/API.csproj --launch-profile http
 ```
 
-API слушает `http://localhost:5113`. Строка подключения берётся из настроек API или переменной `ConnectionStrings__DefaultConnection`.
-
-Если существующая база выдаёт ошибку `MigrationId` в `__EFMigrationsHistory`, для лабораторной используйте отдельную базу. Следующие команды берут настройки подключения из API и заменяют имя базы только для текущего терминала. Пользователю PostgreSQL нужно право создать базу, если её ещё нет.
-
-```powershell
-$base = (Get-Content API/appsettings.json -Raw | ConvertFrom-Json).ConnectionStrings.DefaultConnection
-$dev = (Get-Content API/appsettings.Development.json -Raw | ConvertFrom-Json).ConnectionStrings.DefaultConnection
-$env:ConnectionStrings__DefaultConnection = ($dev ?? $base) -replace '(?i)(Database|Initial Catalog)\s*=\s*[^;]+', 'Database=wardrobe_ui_lab'
-dotnet run --project API/API.csproj --launch-profile http
-```
+API слушает `http://localhost:5113` и по умолчанию использует базу `postgres` на `localhost:5432`. Строка подключения задана в `WardrobeAPI/API/appsettings.json`. На чистой базе API применяет миграции и заполняет справочники при первом запуске.
 
 В другом терминале из каталога `Wardrobe` запустите клиент.
 
