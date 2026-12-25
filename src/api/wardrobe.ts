@@ -1,8 +1,25 @@
 import { request } from './client';
 import type { ClothingItem, Outfit, OutfitDetail, ReferenceEntry } from '../types/models';
 
+type OutfitSummary = Pick<Outfit, 'id' | 'name'> & Partial<Pick<Outfit, 'createdAt' | 'itemCount'>>;
+
+async function listOutfits(): Promise<Outfit[]> {
+  const records = await request<OutfitSummary[]>('/outfits');
+  const results: Outfit[] = [];
+  const batchSize = 8;
+  for (let offset = 0; offset < records.length; offset += batchSize) {
+    const batch = await Promise.all(records.slice(offset, offset + batchSize).map(async (record) => ({
+      ...record,
+      createdAt: record.createdAt ?? '',
+      itemCount: record.itemCount ?? (await request<unknown[]>('/outfitItems/outfit/' + record.id)).length,
+    })));
+    results.push(...batch);
+  }
+  return results;
+}
+
 export const outfits = {
-  list: () => request<Outfit[]>('/outfits'),
+  list: listOutfits,
   get: (id: number) => request<Outfit>('/outfits/' + id),
   details: (id: number) => request<OutfitDetail>('/outfitItems/outfit/' + id + '/details'),
   save: (name: string, id?: number) => request<Outfit>(id === undefined ? '/outfits' : '/outfits/' + id, {
