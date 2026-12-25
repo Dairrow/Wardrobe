@@ -63,6 +63,7 @@ svg { flex: 0 0 auto; width: 20px; height: 20px; }
 .rail-account { border-top: 1px solid #625055; margin-top: auto; padding-top: 13px; }
 .account-email { display: block; padding: 0 12px; color: #e1ccca; font-size: .8rem; overflow-wrap: anywhere; }
 .logout { background: transparent; margin-top: 6px; }
+.sign-out-error { color: var(--rail-text); font-size: .85rem; max-width: 22ch; }
 .topbar {
   min-height: 67px; padding: 12px clamp(20px, 4vw, 64px); border-bottom: 1px solid var(--line);
   display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .89rem;

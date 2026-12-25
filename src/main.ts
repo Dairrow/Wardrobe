@@ -1,8 +1,9 @@
 import './style.css';
-import { clearSession, getSession } from './api/session';
+import { logout, restoreSession } from './api/auth';
+import { getSession } from './api/session';
 import { initRouter, navigate, type Route } from './router/router';
 import { find, element, icon, link, button } from './ui/dom';
-import { empty } from './ui/components';
+import { empty, load } from './ui/components';
 import { renderAuth } from './ui/pages/auth';
 import { renderClothes, renderClothingForm } from './ui/pages/clothes';
 import { renderOutfitDetail, renderOutfitForm } from './ui/pages/outfit';
@@ -47,12 +48,22 @@ function render(route: Route) {
     email.title = session.email;
     const signOut = button('Выйти', 'button logout');
     signOut.insertAdjacentHTML('afterbegin', icon('logout'));
-    signOut.addEventListener('click', () => {
-      clearSession();
-      returnPath = '/';
-      navigate('/login', true);
+    const signOutError = element('p', 'sign-out-error');
+    signOutError.setAttribute('role', 'alert');
+    signOut.addEventListener('click', async () => {
+      signOut.disabled = true;
+      signOutError.textContent = '';
+      try {
+        await logout();
+        returnPath = '/';
+        navigate('/login', true);
+      } catch {
+        signOutError.textContent = 'Не удалось выйти. Повторите попытку.';
+      } finally {
+        signOut.disabled = false;
+      }
     });
-    account.append(email, signOut);
+    account.append(email, signOut, signOutError);
 
     const pane = element('div', 'pane');
     const top = element('div', 'topbar');
@@ -91,4 +102,8 @@ window.addEventListener('session-expired', () => {
   returnPath = location.hash.slice(1) || '/';
   navigate('/login', true);
 });
-initRouter(render);
+const startup = element('main');
+startup.id = 'main';
+startup.tabIndex = -1;
+app.append(startup);
+void load(startup, restoreSession, () => initRouter(render));

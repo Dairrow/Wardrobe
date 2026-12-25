@@ -10,16 +10,16 @@ const statusText: Record<number, string> = {
   413: 'Файл слишком большой.',
 };
 
-export async function request<T>(path: string, options: RequestInit = {}, authenticated = true): Promise<T> {
-  const session = authenticated ? getSession() : null;
+export async function request<T>(path: string, options: RequestInit = {}, handleExpiry = true): Promise<T> {
+  const session = handleExpiry ? getSession() : null;
   const headers = new Headers(options.headers);
   headers.set('Accept', 'application/json');
   if (typeof options.body === 'string') headers.set('Content-Type', 'application/json');
-  if (session) headers.set('Authorization', 'Bearer ' + session.token);
+  headers.set('X-Wardrobe-Request', 'browser');
 
   let response: Response;
   try {
-    response = await fetch('/api' + path, { ...options, headers, cache: 'no-store' });
+    response = await fetch('/api' + path, { ...options, headers, cache: 'no-store', credentials: 'same-origin' });
   } catch {
     throw new ApiError(0, 'Нет связи с Wardrobe API. Проверьте подключение и повторите попытку.');
   }
