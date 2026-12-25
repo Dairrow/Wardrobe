@@ -2,9 +2,9 @@ import { clothing } from '../../api/wardrobe';
 import { getSession } from '../../api/session';
 import { navigate } from '../../router/router';
 import type { ReferenceEntry } from '../../types/models';
-import { backLink, empty, heading, load, submitForm } from '../components';
+import { backLink, confirmDelete, empty, heading, load, submitForm } from '../components';
 import { clothingCard } from '../clothingCard';
-import { element, find, icon, link } from '../dom';
+import { button, element, find, icon, iconControl, link } from '../dom';
 
 export function renderClothes(root: HTMLElement) {
   const canManage = getSession()?.isAdmin;
@@ -30,7 +30,22 @@ export function renderClothes(root: HTMLElement) {
         const edit = link('', '/clothes/edit/' + item.id, 'clothing-edit');
         edit.setAttribute('aria-label', 'Редактировать «' + item.name + '»');
         edit.append(card);
-        grid.append(edit);
+        const tile = element('div', 'clothing-tile');
+        const remove = iconControl(button('', 'clothing-delete danger-icon'), 'trash', 'Удалить «' + item.name + '»');
+        remove.addEventListener('click', () => confirmDelete(
+          'Удалить вещь?',
+          'Вещь «' + item.name + '» будет удалена из гардероба и из всех наборов, в которые входит.',
+          async () => {
+            await clothing.remove(item.id);
+            if (!tile.isConnected) return;
+            const neighbor = tile.nextElementSibling ?? tile.previousElementSibling;
+            tile.remove();
+            if (grid.childElementCount === 0) showEmpty();
+            return neighbor?.querySelector<HTMLElement>('.clothing-edit') ?? create;
+          },
+        ));
+        tile.append(edit, remove);
+        grid.append(tile);
       } else {
         grid.append(card);
       }

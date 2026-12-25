@@ -75,11 +75,17 @@ export function submitForm(form: HTMLFormElement, operation: () => Promise<void>
   });
 }
 
-export function confirmDelete(name: string, remove: () => Promise<void>) {
+export function confirmOutfitDelete(name: string, remove: () => Promise<void>) {
+  confirmDelete('Удалить набор?', 'Набор «' + name + '» будет удалён. Его вещи останутся в гардеробе.', remove);
+}
+
+export function confirmDelete(title: string, description: string, remove: () => Promise<HTMLElement | void>) {
   const dialog = element('dialog', 'dialog');
   dialog.setAttribute('aria-labelledby', 'delete-title');
-  dialog.innerHTML = '<h2 id="delete-title">Удалить набор?</h2><p></p><p class="form-error" role="alert"></p><div class="actions"></div>';
-  find(dialog, 'p').textContent = 'Набор «' + name + '» будет удалён. Его вещи останутся в гардеробе.';
+  dialog.setAttribute('aria-describedby', 'delete-description');
+  dialog.innerHTML = '<h2 id="delete-title"></h2><p id="delete-description"></p><p class="form-error" role="alert"></p><div class="actions"></div>';
+  find(dialog, '#delete-title').textContent = title;
+  find(dialog, '#delete-description').textContent = description;
   const cancel = button('Отмена');
   const confirm = button('Удалить', 'button danger');
   find(dialog, '.actions').append(cancel, confirm);
@@ -93,8 +99,9 @@ export function confirmDelete(name: string, remove: () => Promise<void>) {
     confirm.textContent = 'Удаление…';
     find(dialog, '[role="alert"]').textContent = '';
     try {
-      await remove();
+      const nextFocus = await remove();
       dialog.close();
+      nextFocus?.focus();
     } catch (error) {
       find(dialog, '[role="alert"]').textContent = errorMessage(error);
     } finally {

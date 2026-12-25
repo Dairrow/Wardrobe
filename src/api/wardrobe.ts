@@ -23,4 +23,5 @@ export const clothing = {
     method: id === undefined ? 'POST' : 'PUT',
     body: form,
   }),
+  remove: (id: number) => request<void>('/clothingItems/' + id, { method: 'DELETE' }),
 };

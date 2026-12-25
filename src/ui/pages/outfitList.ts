@@ -1,7 +1,7 @@
 import { outfits } from '../../api/wardrobe';
 import { catalogPage, visiblePages } from '../../services/catalog';
 import type { Outfit } from '../../types/models';
-import { confirmDelete, empty, heading, load } from '../components';
+import { confirmOutfitDelete, empty, heading, load } from '../components';
 import { button, element, find, icon, iconControl, link } from '../dom';
 
 const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'medium' });
@@ -74,7 +74,7 @@ function showCatalog(region: HTMLElement, initialRecords: Outfit[], params: URLS
     }
 
     results.replaceChildren(outfitTable(data, offset, (outfit) => {
-      confirmDelete(outfit.name, async () => {
+      confirmOutfitDelete(outfit.name, async () => {
         await outfits.remove(outfit.id);
         if (!region.isConnected) return;
         records = records.filter((record) => record.id !== outfit.id);

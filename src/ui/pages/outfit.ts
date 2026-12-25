@@ -1,6 +1,6 @@
 import { clothing, outfits } from '../../api/wardrobe';
 import { navigate } from '../../router/router';
-import { backLink, confirmDelete, empty, errorMessage, heading, load, submitForm } from '../components';
+import { backLink, confirmOutfitDelete, empty, errorMessage, heading, load, submitForm } from '../components';
 import { clothingCard } from '../clothingCard';
 import { button, element, find, icon, link } from '../dom';
 
@@ -13,7 +13,7 @@ export function renderOutfitDetail(root: HTMLElement, id: number) {
     const edit = link('Редактировать', '/edit/' + id);
     edit.insertAdjacentHTML('afterbegin', icon('pencil'));
     const remove = button('Удалить', 'button danger-outline');
-    remove.addEventListener('click', () => confirmDelete(outfit.name, async () => {
+    remove.addEventListener('click', () => confirmOutfitDelete(outfit.name, async () => {
       await outfits.remove(id);
       if (root.isConnected) navigate('/', true);
     }));

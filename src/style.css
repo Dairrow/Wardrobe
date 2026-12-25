@@ -166,6 +166,8 @@ fieldset label .muted { font-weight: 400; }
 .section-title { margin-bottom: 18px; }
 .clothing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 15px; }
 .clothing-card { border: 1px solid var(--line); border-radius: 12px; min-width: 0; overflow: hidden; }
+.clothing-tile { position: relative; display: grid; min-width: 0; }
+.clothing-tile .clothing-delete { position: absolute; top: 8px; right: 8px; background: var(--paper); border-color: var(--line); }
 .clothing-edit { display: grid; min-width: 0; border-radius: 12px; text-decoration: none; }
 .clothing-edit:hover .clothing-card { border-color: var(--accent); background: var(--accent-soft); }
 .clothing-edit:hover h3 { text-decoration: underline; }
