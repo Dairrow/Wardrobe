@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host localhost --strictPort",
+    "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "lint": "eslint . --max-warnings 0",
-    "preview": "vite preview --host localhost --strictPort"
+    "preview": "vite preview"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
